@@ -20,8 +20,7 @@ function redact(value: unknown): unknown {
   if (typeof value === "string") return value
     .replace(/(service_role|secret|password|private[_-]?key)(["'\s:=]+)[A-Za-z0-9_./+=-]{8,}/gi, "$1$2[REDACTED]")
     .replace(/\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED_TOKEN]")
-    .replace(/\b(sb_secret_[A-Za-z0-9_-]+|sbp_[A-Za-z0-9_-]{20,})\b/g, "[REDACTED_KEY]");
-  if (typeof value === "string") value = value
+    .replace(/\b(sb_secret_[A-Za-z0-9_-]+|sbp_[A-Za-z0-9_-]{20,})\b/g, "[REDACTED_KEY]")
     .replace(/\b(?:sk_(?:live|test)_[A-Za-z0-9]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16})\b/g, "[REDACTED_CREDENTIAL]")
     .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/-]{20,}/gi, "$1[REDACTED]")
     .replace(/:\/\/([^:/\s]+):([^@/\s]+)@/g, "://$1:[REDACTED]@");
