@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**","assets/**","package.json","build.yml"]
+    paths: ["app/**","assets/**","scripts/**","package.json","build.yml"]
 jobs:
   windows:
     runs-on: windows-latest
