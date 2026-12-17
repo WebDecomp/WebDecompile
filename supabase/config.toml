@@ -1,0 +1,4 @@
+project_id = "hcgsfzlqvuvqqohjnquy"
+
+[functions.webdecompile-inspect]
+verify_jwt = false
