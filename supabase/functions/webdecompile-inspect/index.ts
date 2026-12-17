@@ -18,7 +18,7 @@ function equalSecret(a: string, b: string) {
 }
 function redact(value: unknown): unknown {
   if (typeof value === "string") return value
-    .replace(/(service_role|secret|password|private[_-]?key)(["'\s:=]+)[A-Za-z0-9_./+=-]{8,}/gi, "$1$2[REDACTED]")
+    .replace(/(?:([A-Za-z0-9_-]*(?:secret|password|access[_-]?token|api[_-]?key|private[_-]?key|service[_-]?role)[A-Za-z0-9_-]*)(["'\s:=]+))[A-Za-z0-9_./+=-]{8,}/gi, "$1[REDACTED]")
     .replace(/\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED_TOKEN]")
     .replace(/\b(sb_secret_[A-Za-z0-9_-]+|sbp_[A-Za-z0-9_-]{20,})\b/g, "[REDACTED_KEY]")
     .replace(/\b(?:sk_(?:live|test)_[A-Za-z0-9]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{20,}|AKIA[0-9A-Z]{16})\b/g, "[REDACTED_CREDENTIAL]")
@@ -28,7 +28,7 @@ function redact(value: unknown): unknown {
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(value as Record<string, unknown>))
-      out[key] = /^(password|secret|token|private_key|service_role_key)$/i.test(key) ? "[REDACTED]" : redact(val);
+      out[key] = /^(password|.*secret.*|.*token.*|.*api[_-]?key.*|.*private[_-]?key.*|.*service[_-]?role.*)$/i.test(key) ? "[REDACTED]" : redact(val);
     return out;
   }
   return value;
