@@ -1,0 +1,1 @@
+const sharp=require("sharp");const pngToIco=require("png-to-ico");const fs=require("node:fs/promises");(async()=>{const png="assets/webdecompile-icon.png";await sharp("assets/webdecompile.svg").resize(256,256).png().toFile(png);const ico=await pngToIco(png);await fs.writeFile("assets/webdecompile.ico",ico);await fs.unlink(png)})().catch(e=>{console.error(e);process.exit(1)});
