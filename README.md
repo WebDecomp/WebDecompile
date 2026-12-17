@@ -1,118 +1,180 @@
 <div align="center">
 
-<img src="icon.png" alt="WebDecompile icon" width="128" height="128">
+<img src="icon.png" alt="WebDecompile application icon" width="144" height="144">
 
 # WebDecompile
 
-**Inspect, collect, and organize publicly accessible website frontend resources.**
+### A desktop workspace for inspecting publicly accessible website resources.
 
-[Website](https://webdecomp.github.io/WebDecompile/) · [Download](https://webdecomp.github.io/WebDecompile/website/download.html) · [Terms](https://webdecomp.github.io/WebDecompile/website/terms.html) · [Privacy](https://webdecomp.github.io/WebDecompile/website/privacy.html)
+[![Platform](https://img.shields.io/badge/platform-Windows-2563eb?style=for-the-badge)](#download)
+[![Built with](https://img.shields.io/badge/built%20with-Electron-47848f?style=for-the-badge)](#technology)
+[![License](https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge)](LICENSE)
+
+[Website](https://webdecomp.github.io/WebDecompile/) · [Download](https://webdecomp.github.io/WebDecompile/website/download.html) · [About](https://webdecomp.github.io/WebDecompile/website/about.html) · [Report an issue](https://github.com/WebDecomp/WebDecompile/issues)
 
 </div>
 
 ---
 
-## About
+## What is WebDecompile?
 
-WebDecompile is a Windows desktop application from **WebDecomp**. Enter a website URL to collect resources that the website makes publicly accessible, then organize the results into a local inspection project.
+WebDecompile is a Windows desktop application by **WebDecomp** that gathers and organizes resources a website makes publicly available.
 
-WebDecompile is intended for inspecting the public-facing frontend of websites you own or are authorized to examine. It is not a tool for bypassing authentication or recovering private server-side source code.
+Provide a website URL and WebDecompile can inspect its accessible frontend: the HTML document, stylesheets, JavaScript files, images, fonts, and other linked assets it can retrieve. It can also identify Supabase project references that appear in the collected frontend code.
 
-## Features
+The goal is to make frontend inspection easier in one local workspace—not to magically recover a website's private backend or bypass its access controls.
 
-- **Frontend collection** — retrieve publicly accessible HTML, CSS, JavaScript, images, fonts, and linked assets.
-- **Website inspection** — organize collected resources into a structured local snapshot.
-- **Supabase reference detection** — identify Supabase project URLs and client integration references present in public frontend resources.
-- **Authorized Supabase inspection** — when the configured server-side Management API token has permission, the backend can attempt to retrieve supported project definitions and Edge Function source. Access is not bypassed if permission is missing.
-- **Secret-like value redaction** — redact common secret-looking values and JWT-shaped tokens from retrieved text.
-- **Export tools** — save inspection results, reports, and collected resources for local review.
-- **Network safeguards** — reject localhost, private, and reserved network destinations and validate redirects.
+## At a glance
 
-## What WebDecompile can and cannot inspect
+| Capability | What it means |
+| --- | --- |
+| Website resource collection | Retrieves accessible frontend documents and linked assets. |
+| Local inspection | Organizes retrieved resources into a project snapshot for review. |
+| Supabase detection | Looks for Supabase project URLs and integration references in public frontend resources. |
+| Authorized Supabase inspection | Attempts supported project-definition and Edge Function source retrieval when the configured server-side token has the required permissions. |
+| Secret-like value filtering | Applies redaction to common secret-like strings found in retrieved text. |
+| Network protections | Blocks local/private/reserved network destinations and validates redirects. |
+
+## What can it access?
+
+WebDecompile works with resources that are publicly reachable from the target website. Some additional Supabase inspection depends on separate authorization.
 
 | Resource | Availability |
 | --- | --- |
-| Public HTML, CSS, and JavaScript | Supported |
-| Public images, fonts, and linked assets | Supported |
-| Supabase references visible in frontend code | Supported |
-| Supabase project definitions / Edge Function source | Depends on valid server-side authorization and supported API access |
-| Private database rows, user accounts, or credentials | Not collected |
-| Private server-side application source | Not recoverable from a public website |
-| Resources protected by authentication or access controls | Not bypassed |
+| Public HTML | <span>Supported</span> |
+| Public CSS and JavaScript | <span>Supported</span> |
+| Public images, fonts, and linked assets | <span>Supported</span> |
+| Supabase URLs and references visible in frontend code | <span>Detectable</span> |
+| Supabase project definitions and Edge Function source | Requires a valid, sufficiently privileged server-side Management API token |
+| Private database records and storage objects | Not retrieved |
+| Authentication users, passwords, or private credentials | Not retrieved |
+| Private server-side application source | Cannot be reconstructed from public frontend files |
+| Login-protected resources | Not bypassed |
 
-A public Supabase URL or publishable/anonymous key does not grant permission to access private project data. Supabase inspection is limited to what the configured backend token is authorized to access.
+**Important:** A Supabase project URL or publishable/anonymous key is not administrative access. WebDecompile does not use those public frontend values to gain access to private project data. If the configured Management API token cannot access a resource, that resource is reported as unavailable rather than bypassed.
 
 ## Download
 
-Get the Windows build from the [WebDecompile download page](https://webdecomp.github.io/WebDecompile/website/download.html).
+Get the current Windows installer from the official [WebDecompile download page](https://webdecomp.github.io/WebDecompile/website/download.html).
 
-Build artifacts are produced by the repository's **Build WebDecompile** GitHub Actions workflow. The workflow uploads the installer as an artifact; it does not automatically publish a GitHub Release.
+The desktop build workflow creates a Windows installer and uploads it as a GitHub Actions artifact. A successful workflow run does not automatically mean a GitHub Release has been published.
 
-## Run from source
+## Getting started
 
-### Requirements
+### Use the desktop app
 
-- Node.js 22 or newer
+1. Install and open WebDecompile.
+2. Enter the URL of a website you own or are authorized to inspect.
+3. Start the inspection.
+4. Review the resources WebDecompile was able to retrieve.
+5. Save or export the resulting inspection data using the options available in the app.
+
+The amount of content collected depends on what the website makes publicly accessible, its network behavior, and applicable access restrictions.
+
+### Run from source
+
+**Requirements**
+- Node.js
 - npm
 - Windows for building the Windows installer
 
-### Install dependencies
+Clone the repository and install dependencies:
 
 ```bash
+git clone https://github.com/WebDecomp/WebDecompile.git
+cd WebDecompile
 npm install
 ```
 
-### Start the desktop application
+Start the Electron application:
 
 ```bash
 npm start
 ```
 
-### Build the Windows installer
+Build the Windows installer:
 
 ```bash
 npm run dist:win
 ```
 
-The installer is generated in the `dist/` directory.
+The installer output is written to the `dist/` directory.
 
-## Project structure
+## How Supabase inspection works
+
+WebDecompile first identifies Supabase references that are present in the public frontend resources. Where the backend has been configured with a server-side Supabase Management API token, it can then attempt supported inspection requests against the referenced project.
+
+- The token stays on the backend; it should never be placed in the desktop renderer or committed to this repository.
+- The token must belong to an account with permission to inspect the target project.
+- The result is limited by the permissions of that token and the Management API capabilities available.
+- Missing permission or unsupported API access means the requested information is unavailable.
+- Detecting a Supabase URL does not mean WebDecompile has access to that project's private data.
+
+## Security and responsible use
+
+Use WebDecompile only on websites you own or have explicit permission to inspect. A resource being publicly reachable does not automatically give you permission to copy, republish, or sell it.
+
+WebDecompile is designed for public frontend inspection. It is not intended to:
+- bypass authentication, authorization, or other access controls;
+- retrieve private database rows or account records;
+- extract passwords, private keys, or other credentials;
+- recover private server-side source code that was never sent to the browser.
+
+Review the target website's terms and applicable laws before collecting or reusing its resources. If you discover a security issue, report it responsibly to the site owner.
+
+Read the project's policies:
+- [Terms of Service](https://webdecomp.github.io/WebDecompile/website/terms.html)
+- [Privacy Policy](https://webdecomp.github.io/WebDecompile/website/privacy.html)
+- [No Sell Rule](https://webdecomp.github.io/WebDecompile/website/no-sell-rule.html)
+
+## Technology
+
+- **Electron** — desktop application framework
+- **Node.js** — application runtime and backend-side processing
+- **Cheerio** — HTML parsing
+- **Archiver** — archive creation
+- **ipaddr.js** — IP address parsing and network-destination checks
+- **electron-builder** — Windows installer packaging
+
+## Repository layout
 
 ```text
-.
-├── app/                  # Electron main, preload, and renderer files
-├── assets/               # Application and organization artwork
+WebDecompile/
+├── app/
+│   ├── main.cjs          # Electron main process
+│   ├── preload.cjs       # Secure renderer bridge
+│   └── renderer.js       # Application interface logic
+├── assets/               # App artwork and icons
 ├── scripts/              # Build helper scripts
-├── website/              # Website pages, styles, and static assets
-├── .github/workflows/    # Desktop build workflow
-├── icon.png              # Repository / README icon
-├── index.html            # Root website entry page
+├── website/              # Public website and policy pages
+├── .github/workflows/    # GitHub Actions workflows
+├── index.html            # Repository website entry page
+├── icon.png              # App icon shown above
 ├── package.json
 └── README.md
 ```
 
-## Security and responsible use
+## Contributing
 
-Only inspect websites that you own or have explicit permission to examine. Public availability does not grant permission to copy, redistribute, or republish a site's code or assets.
+Bug reports and improvement suggestions are welcome. Before opening an issue, check whether it has already been reported. When reporting a problem, include:
+- the app version and Windows version;
+- the steps needed to reproduce the issue;
+- the expected behavior and what happened instead;
+- relevant error messages, with tokens and other sensitive values removed.
 
-WebDecompile does not attempt to extract passwords, private keys, private database contents, authentication records, or other secrets. Do not use the application to access systems without authorization. Report security issues responsibly to the affected owner.
-
-## Website and policies
-
-- [WebDecompile website](https://webdecomp.github.io/WebDecompile/)
-- [Terms of Service](https://webdecomp.github.io/WebDecompile/website/terms.html)
-- [Privacy Policy](https://webdecomp.github.io/WebDecompile/website/privacy.html)
-- [No Sell Rule](https://webdecomp.github.io/WebDecompile/website/no-sell-rule.html)
-- [About WebDecomp](https://webdecomp.github.io/WebDecompile/website/about.html)
+Please do not submit real credentials, private project data, or website source code you do not have permission to share.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+WebDecompile is distributed under the [MIT License](LICENSE).
 
 ---
 
 <div align="center">
 
-**WebDecompile** · A product by **WebDecomp**
+**WebDecompile**  
+A WebDecomp project
+
+[Website](https://webdecomp.github.io/WebDecompile/) · [GitHub repository](https://github.com/WebDecomp/WebDecompile)
 
 </div>
