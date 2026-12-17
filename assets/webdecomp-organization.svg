@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">WebDecomp organization mark</title>
+  <desc id="desc">A standalone WebDecomp organization emblem: a bright cyan geometric W inside a violet orbital frame on a deep midnight background.</desc>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101a35"/>
+      <stop offset="1" stop-color="#080d1d"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67f4ff"/>
+      <stop offset="1" stop-color="#18a9e8"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b69aff"/>
+      <stop offset="1" stop-color="#7652e8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#field)"/>
+  <circle cx="512" cy="512" r="342" fill="none" stroke="#26365d" stroke-width="18"/>
+  <path d="M240 360 C300 190 465 130 620 178 C774 226 865 363 845 520" fill="none" stroke="url(#violet)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M782 638 C706 805 528 880 365 818 C222 764 144 629 170 480" fill="none" stroke="url(#cyan)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M274 356 L390 674 L512 448 L634 674 L750 356" fill="none" stroke="url(#cyan)" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="240" cy="360" r="22" fill="#b69aff"/>
+  <circle cx="845" cy="520" r="22" fill="#b69aff"/>
+  <circle cx="170" cy="480" r="22" fill="#67f4ff"/>
+  <circle cx="782" cy="638" r="22" fill="#67f4ff"/>
+</svg>
