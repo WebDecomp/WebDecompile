@@ -119,7 +119,7 @@ const requestBuckets = new Map<string, { start: number; count: number }>();
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  const accessToken = Deno.env.get("WEBDECOMPILE_SUPABASE_ACCESS_TOKEN") || "";
+  const accessToken = Deno.env.get("WEBDECOMPILE_SUPABASE_ACCESS_TOKEN") || Deno.env.get("SUPABASE_ACCESS_TOKEN") || Deno.env.get("SUPABASE_MANAGEMENT_API_TOKEN") || "";
   if (!accessToken) return json({ error: "The WebDecompile backend Supabase access token is not configured." }, 503);
   const forwarded = req.headers.get("x-forwarded-for") || "unknown";
   const clientIp = forwarded.split(",")[0].trim();
