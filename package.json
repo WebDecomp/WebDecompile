@@ -1,1 +1,45 @@
-{"name":"webdecompile","version":"0.1.0","private":true,"description":"Public website resource inspector","main":"app/main.cjs","scripts":{"start":"electron .","dist:win":"electron-builder --win nsis"},"dependencies":{"archiver":"7.0.1","cheerio":"1.0.0","ipaddr.js":"2.2.0"},"devDependencies":{"electron":"33.2.1","electron-builder":"25.1.8"},"build":{"appId":"com.webdecomp.webdecompile","productName":"WebDecompile","directories":{"output":"dist"},"files":["app/**/*","assets/**/*","package.json"],"win":{"target":["nsis"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}
+{
+  "name": "webdecompile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Public website resource inspector",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "npm run icon:win && electron-builder --win nsis",
+    "icon:win": "node scripts/make-icon.cjs"
+  },
+  "dependencies": {
+    "archiver": "7.0.1",
+    "cheerio": "1.0.0",
+    "ipaddr.js": "2.2.0",
+    "png-to-ico": "2.1.8",
+    "sharp": "0.33.5"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.webdecomp.webdecompile",
+    "productName": "WebDecompile",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/webdecompile.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
