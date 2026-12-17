@@ -1,8 +1,6 @@
-const PROJECT_REF = "hcgsfzlqvuvqqohjnquy";
-const API_ROOT = "https://api.supabase.com/v1/projects/" + PROJECT_REF;
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "apikey, content-type, x-webdecompile-admin-key",
+  "Access-Control-Allow-Headers": "apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
@@ -96,8 +94,8 @@ function buildSql(schema: any) {
   }
   return out.join("\n\n") + "\n";
 }
-async function management(path: string, token: string, init: RequestInit = {}) {
-  const response = await fetch(API_ROOT + path, {
+async function management(apiRoot: string, path: string, token: string, init: RequestInit = {}) {
+  const response = await fetch(apiRoot + path, {
     ...init,
     headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json", ...(init.headers || {}) },
     signal: AbortSignal.timeout(45000),
@@ -116,33 +114,48 @@ function extractFiles(payload: any) {
   if (typeof content === "string") return [{ name: "index.ts", content }];
   return [{ name: "function-response.json", content: JSON.stringify(payload, null, 2) }];
 }
+const requestBuckets = new Map<string, { start: number; count: number }>();
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  const expectedKey = Deno.env.get("WEBDECOMPILE_ADMIN_KEY") || "";
   const accessToken = Deno.env.get("WEBDECOMPILE_SUPABASE_ACCESS_TOKEN") || "";
-  if (!expectedKey || !accessToken) return json({ error: "Backend setup incomplete. Add WEBDECOMPILE_ADMIN_KEY and WEBDECOMPILE_SUPABASE_ACCESS_TOKEN to Edge Function secrets." }, 503);
-  if (!equalSecret(req.headers.get("x-webdecompile-admin-key") || "", expectedKey)) return json({ error: "Invalid WebDecompile backend key." }, 401);
+  if (!accessToken) return json({ error: "The WebDecompile backend Supabase access token is not configured." }, 503);
+  const forwarded = req.headers.get("x-forwarded-for") || "unknown";
+  const clientIp = forwarded.split(",")[0].trim();
+  const now = Date.now();
+  const bucket = requestBuckets.get(clientIp) || { start: now, count: 0 };
+  if (now - bucket.start > 60_000) { bucket.start = now; bucket.count = 0; }
+  bucket.count++;
+  requestBuckets.set(clientIp, bucket);
+  if (bucket.count > 8) return json({ error: "Inspection rate limit reached. Try again in one minute." }, 429);
   try {
-    const rawDb = await management("/database/query", accessToken, { method: "POST", body: JSON.stringify({ query: EXPORT_SQL, read_only: true }) });
+    const body = await req.json().catch(() => ({}));
+    const projectUrl = new URL(String(body.projectUrl || ""));
+    const projectMatch = projectUrl.hostname.match(/^([a-z0-9]{20})\.supabase\.co$/i);
+    if (!projectMatch || !["https:", "http:"].includes(projectUrl.protocol) || projectUrl.username || projectUrl.password)
+      return json({ error: "A standard Supabase project URL is required." }, 400);
+    const projectRef = projectMatch[1];
+    const apiRoot = "https://api.supabase.com/v1/projects/" + projectRef;
+    const rawDb = await management(apiRoot, "/database/query", accessToken, { method: "POST", body: JSON.stringify({ query: EXPORT_SQL, read_only: true }) });
     let database = rawDb;
     if (rawDb?.result && typeof rawDb.result === "string") { try { database = JSON.parse(rawDb.result); } catch {} }
     if (Array.isArray(database)) database = database[0] || {};
     const schema = database?.export ?? database?.data?.[0]?.export ?? database;
-    const rawList = await management("/functions", accessToken);
+    const rawList = await management(apiRoot, "/functions", accessToken);
     const items = Array.isArray(rawList) ? rawList : (rawList?.functions || []);
     const edgeFunctions: any[] = [], unavailableFunctions: any[] = [];
     for (const item of items) {
       const slug = String(item.slug || item.name || "");
       if (!slug || !/^[a-z0-9-]+$/i.test(slug)) continue;
       try {
-        const body = await management("/functions/" + encodeURIComponent(slug) + "/body", accessToken);
+        const body = await management(apiRoot, "/functions/" + encodeURIComponent(slug) + "/body", accessToken);
         edgeFunctions.push({ slug, metadata: redact(item), files: redact(extractFiles(body)) });
       } catch (error) { unavailableFunctions.push({ slug, error: String(error).slice(0, 300) }); }
     }
     const safeSchema = redact(schema);
     return json({
-      project: { name: "WebDecompile", ref: PROJECT_REF },
+      project: { ref: projectRef, url: projectUrl.origin },
       inspectedAt: new Date().toISOString(),
       database: safeSchema,
       schemaSql: redact(buildSql(safeSchema)),
