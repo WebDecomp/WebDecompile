@@ -1,1 +1,10 @@
-const{contextBridge,ipcRenderer}=require("electron");contextBridge.exposeInMainWorld("webdecompile",{inspect:u=>ipcRenderer.invoke("inspect",u),supabaseExport:key=>ipcRenderer.invoke("supabase-export",key),cancel:()=>ipcRenderer.invoke("cancel"),open:p=>ipcRenderer.invoke("open",p),zip:p=>ipcRenderer.invoke("zip",p),onProgress:fn=>ipcRenderer.on("progress",(_e,p)=>fn(p))});
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("webdecompile", {
+  inspect: (url) => ipcRenderer.invoke("inspect", url),
+  supabaseExport: (projectUrl, exportDir) => ipcRenderer.invoke("supabase-export", projectUrl, exportDir),
+  cancel: () => ipcRenderer.invoke("cancel"),
+  open: (targetPath) => ipcRenderer.invoke("open", targetPath),
+  zip: (targetPath) => ipcRenderer.invoke("zip", targetPath),
+  onProgress: (callback) => ipcRenderer.on("progress", (_event, update) => callback(update)),
+});
