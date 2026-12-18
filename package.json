@@ -12,7 +12,8 @@
   "dependencies": {
     "archiver": "7.0.1",
     "cheerio": "1.0.0",
-    "ipaddr.js": "2.2.0"
+    "ipaddr.js": "2.2.0",
+    "archiver-utils": "5.0.2"
   },
   "devDependencies": {
     "electron": "33.2.1",
