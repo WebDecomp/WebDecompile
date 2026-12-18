@@ -1,1 +1,81 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebDecompile</title><link rel="stylesheet" href="style.css"></head><body><aside><div class="brand"><img src="../assets/webdecompile.svg">WebDecompile<small>BY WEBDECOMP</small></div><p class="nav active">Overview</p><p class="nav"><a href="../website/about.html" target="_blank">About WebDecomp</a></p><p class="version">Version 0.1.0</p></aside><main><header><div><small>WEBDECOMP / DESKTOP</small><h1>Website inspection</h1><p>Retrieve publicly accessible frontend resources into an organized snapshot.</p></div><span class="pill">LOCAL PROCESSING</span></header><section class="panel"><small>NEW INSPECTION</small><h2>Explore a website's public surface.</h2><p>HTML, CSS, JavaScript, images, fonts and visible configuration references.</p><div class="inputrow"><input id="url" placeholder="https://example.com" type="url"><button id="start">Start inspection</button><button id="cancel" class="secondary" disabled>Cancel</button></div><p id="error" class="error"></p></section><div class="twocol"><section class="panel"><small>INSPECTION STATUS</small><h2 id="stage">Ready to inspect</h2><div class="track"><i id="bar"></i></div><p id="progress">Enter a website URL you own or are authorized to inspect.</p></section><section class="panel"><small>SECURITY MODEL</small><h2>Public resources only</h2><p>Private and reserved network destinations are blocked. Authentication, access controls and private APIs are never bypassed.</p></section></div><section class="panel" id="results" hidden><small>INSPECTION RESULTS</small><h2 id="title"></h2><p id="site"></p><div id="stats" class="stats"></div><p id="supa"></p><button id="folder">Open extracted folder</button> <button id="zip" class="secondary">Download project ZIP</button> <button id="report" class="secondary">View report folder</button></section><footer>Inspect only websites you own or have permission to inspect. Public access does not grant redistribution rights.</footer></main><script src="renderer.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07111c">
+  <title>WebDecompile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../assets/webdecompile.svg" alt="" width="38" height="38">
+        <div><strong>WebDecompile</strong><span>by WebDecomp</span></div>
+      </div>
+      <nav class="side-nav" aria-label="Workspace">
+        <p class="side-label">Workspace</p>
+        <a class="side-link is-active" href="#workspace" aria-current="page">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="3" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg>
+          Overview
+        </a>
+        <a class="side-link" href="../website/about.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5m0-8v.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          About WebDecomp
+        </a>
+      </nav>
+      <div class="side-note">
+        <div class="side-note-icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 6.5h4l1.5 2h7.5v6.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 6.5V5a1 1 0 0 1 1-1h3l1.5 2h6.5a1 1 0 0 1 1 1v1.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+        <strong>Local workspace</strong><p>Exports land in your Downloads folder for review.</p>
+      </div>
+      <div class="side-foot"><span>Version 0.1.0</span><span>Windows desktop</span></div>
+    </aside>
+    <main class="workspace" id="workspace">
+      <header class="topbar">
+        <div><p class="context"><span>Workspace</span><i>/</i>Overview</p><h1>Website inspection</h1><p class="topbar-copy">Retrieve publicly accessible frontend resources into an organized snapshot.</p></div>
+        <span class="device-pill"><i></i>On this device</span>
+      </header>
+      <section class="panel scan-panel" aria-labelledby="scan-title">
+        <div class="scan-intro"><p class="eyebrow">New inspection</p><h2 id="scan-title">Explore a website's public surface.</h2><p>HTML, CSS, JavaScript, images, fonts and visible configuration references.</p></div>
+        <div class="inspect-form">
+          <div class="url-box">
+            <svg class="url-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h13M10 3c2.2 2 3.2 4.4 3.2 7S12.2 15 10 17c-2.2-2-3.2-4.4-3.2-7S7.8 5 10 3Z" stroke="currentColor" stroke-width="1.3"/></svg>
+            <label class="sr-only" for="url">Website URL</label>
+            <input id="url" type="url" placeholder="https://example.com" autocomplete="url" inputmode="url" spellcheck="false">
+            <button id="start" class="btn btn-primary" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Start inspection</button>
+          </div>
+          <button id="cancel" class="btn btn-quiet" type="button" disabled>Cancel</button>
+        </div>
+        <div class="form-meta"><p class="hint">Use a site you own or have permission to inspect.</p><p class="error" id="error" role="alert" aria-live="polite"></p></div>
+      </section>
+      <div class="status-grid">
+        <section class="panel status-panel">
+          <div class="panel-head"><p class="eyebrow">Inspection status</p><span class="state-badge" id="stateBadge" data-state="ready"><i></i><span id="stateText">Ready</span></span></div>
+          <h2 id="stage">Ready to inspect</h2>
+          <div class="track" id="track"><i id="bar"></i></div>
+          <p class="progress-copy" id="progress">Enter a website URL you own or are authorized to inspect.</p>
+          <ol class="steps"><li><i></i><span>Retrieve</span></li><li><i></i><span>Organize</span></li><li><i></i><span>Report</span></li></ol>
+          <div class="status-destination"><div class="destination-icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6.5h4l1.5 2h8.5v6.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 3v7m0 0 2.5-2.5M10 10 7.5 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><span>Export destination</span><strong>Downloads / WebDecompile-…</strong></div></div>
+        </section>
+        <section class="panel guard-panel">
+          <div class="guard-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.8 7.9 7 10 4.2-2.1 7-5.6 7-10V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <p class="eyebrow">Security model</p><h2>Public resources only</h2><p>Private and reserved network destinations are blocked. Authentication, access controls and private APIs are never bypassed.</p>
+          <ul class="guard-list"><li>Private networks blocked</li><li>Redirect destinations validated</li><li>Secret-like values redacted</li></ul>
+        </section>
+      </div>
+      <section class="panel results-panel" id="results" hidden>
+        <div class="panel-head"><p class="eyebrow">Inspection results</p><span class="state-badge is-complete"><i></i>Snapshot ready</span></div>
+        <div class="result-heading"><div class="result-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3.5h9l5 5v12H5zM14 3.5v5h5M8.5 13h7m-7 3h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h2 id="title"></h2><p class="result-site" id="site"></p></div></div>
+        <div class="stats" id="stats" aria-label="Retrieved resource counts"></div>
+        <div class="supa-note"><div class="supa-icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><ellipse cx="10" cy="5" rx="6" ry="2.3" stroke="currentColor" stroke-width="1.5"/><path d="M4 5v5c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V5m-12 5v5c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3v-5" stroke="currentColor" stroke-width="1.5"/></svg></div><p id="supa"></p></div>
+        <div class="result-actions"><button id="folder" class="btn btn-primary" type="button">Open extracted folder</button><button id="zip" class="btn btn-secondary" type="button">Download project ZIP</button><button id="report" class="btn btn-quiet" type="button">View report folder</button></div>
+      </section>
+      <footer class="app-footer"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5m0-8v.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><p><strong>Use responsibly.</strong> Inspect only websites you own or have permission to inspect. Public access does not grant redistribution rights.</p></footer>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
