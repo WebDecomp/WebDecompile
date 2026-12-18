@@ -25,6 +25,8 @@ jobs:
           node-version: "22"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Verify runtime dependencies
+        run: node -e "require('archiver'); require('archiver-utils'); console.log('Archive dependencies are available')"
       - name: Validate JavaScript and package metadata
         shell: pwsh
         run: |
