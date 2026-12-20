@@ -1,4 +1,5 @@
-const {app,BrowserWindow,ipcMain,dialog,shell}=require("electron");\nconst {autoUpdater}=require("electron-updater");
+const {app,BrowserWindow,ipcMain,dialog,shell}=require("electron");
+const {autoUpdater}=require("electron-updater");
 const path=require("node:path"),fs=require("node:fs/promises"),dns=require("node:dns/promises"),net=require("node:net"),ipaddr=require("ipaddr.js"),cheerio=require("cheerio"),archiver=require("archiver");
 let busy=false,cancel=false;const MAX_FILES=100,MAX_FILE=4*1024*1024,MAX_TOTAL=30*1024*1024;
 function blocked(ip){try{return ipaddr.parse(ip).range()!=="unicast"}catch{return true}}
