@@ -43,10 +43,44 @@ jobs:
       - name: Build Windows installer (artifact only)
         if: "!startsWith(github.ref, 'refs/tags/v')"
         run: npm run dist:win
-      - name: Upload installer
+      - name: Capture application screenshot
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "dist/*.exe" | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not created." }
+          $installDir = Join-Path $env:RUNNER_TEMP "WebDecompile-Screenshot-App"
+          Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
+          $appExe = Join-Path $installDir "WebDecompile.exe"
+          if (-not (Test-Path $appExe)) {
+            $appExe = Get-ChildItem $installDir -Filter "*.exe" -Recurse | Where-Object { $_.Name -notmatch "uninstall" } | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $appExe) { throw "Could not find the installed WebDecompile executable." }
+          $process = Start-Process -FilePath $appExe -PassThru
+          Start-Sleep -Seconds 10
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WindowCapture { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; } }'
+          $process.Refresh()
+          if ($process.HasExited -or $process.MainWindowHandle -eq 0) { throw "WebDecompile did not open a visible application window." }
+          $rect = New-Object WindowCapture+RECT
+          [void][WindowCapture]::GetWindowRect($process.MainWindowHandle, [ref]$rect)
+          $width = $rect.Right - $rect.Left
+          $height = $rect.Bottom - $rect.Top
+          if ($width -lt 300 -or $height -lt 200) { throw "Invalid WebDecompile window bounds." }
+          $bitmap = New-Object System.Drawing.Bitmap($width, $height)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bitmap.Size)
+          $screenshot = Join-Path (Resolve-Path "dist") "WebDecompile-Screenshot.png"
+          $bitmap.Save($screenshot, [System.Drawing.Imaging.ImageFormat]::Png)
+          $graphics.Dispose()
+          $bitmap.Dispose()
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+          Write-Host "Saved app screenshot: $screenshot"
+      - name: Upload installer and app screenshot
         uses: actions/upload-artifact@v4
         with:
           name: WebDecompile-Windows
-          path: dist/*.exe
+          path: |
+            dist/*.exe
+            dist/WebDecompile-Screenshot.png
           if-no-files-found: error
           retention-days: 14
