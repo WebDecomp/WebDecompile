@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,dialog,shell}=require("electron");
+const {app,BrowserWindow,ipcMain,dialog,shell}=require("electron");\nconst {autoUpdater}=require("electron-updater");
 const path=require("node:path"),fs=require("node:fs/promises"),dns=require("node:dns/promises"),net=require("node:net"),ipaddr=require("ipaddr.js"),cheerio=require("cheerio"),archiver=require("archiver");
 let busy=false,cancel=false;const MAX_FILES=100,MAX_FILE=4*1024*1024,MAX_TOTAL=30*1024*1024;
 function blocked(ip){try{return ipaddr.parse(ip).range()!=="unicast"}catch{return true}}
@@ -67,7 +67,7 @@ ipcMain.handle("supabase-export",async(_e,projectUrl,exportDir)=>{
  const publicKey="sb_publishable_fkIPv7bhbFHvdYUpYXXEhQ_eh-epS4x";
  const response=await fetch(endpoint,{method:"POST",headers:{"apikey":publicKey,"Content-Type":"application/json"},body:JSON.stringify({projectUrl:parsed.origin})});
  const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch{result={error:raw}}
- if(!response.ok)throw Error(result.error||("Supabase backend returned HTTP "+response.status));
+ if(!response.ok){if(response.status===426||result.code==="APP-426"||result.error==="UPDATE_REQUIRED")throw Error("UPDATE_REQUIRED|APP-426|"+(result.message||"Your app version is no longer supported. Please update to continue."));throw Error(result.error||("Supabase backend returned HTTP "+response.status));}
  const safe=JSON.parse(clean(JSON.stringify(result)));
  const target=path.join(dir,"supabase",match[1]);
  await fs.mkdir(target,{recursive:true});
@@ -85,6 +85,6 @@ ipcMain.handle("supabase-export",async(_e,projectUrl,exportDir)=>{
  }
  return {project:match[1],tables:(safe.database?.tables||[]).length,databaseFunctions:(safe.database?.functions||[]).length,edgeFunctions:(safe.edgeFunctions||[]).length,unavailable:(safe.unavailableFunctions||[]).length};
 });
-ipcMain.handle("inspect", (e,u)=>inspect(u,p=>e.sender.send("progress",p)));ipcMain.handle("cancel",()=>{cancel=true});ipcMain.handle("open",(_e,p)=>shell.openPath(p));ipcMain.handle("zip",async(_e,dir)=>{const d=await dialog.showSaveDialog({defaultPath:"WebDecompile-Export.zip",filters:[{name:"ZIP",extensions:["zip"]}]});if(d.canceled)return null;await new Promise((ok,no)=>{const out=require("node:fs").createWriteStream(d.filePath),a=archiver("zip",{zlib:{level:9}});out.on("close",ok);a.on("error",no);a.pipe(out);a.directory(dir,false);a.finalize()});return d.filePath});
+ipcMain.handle("inspect", (e,u)=>inspect(u,p=>e.sender.send("progress",p)));ipcMain.handle("cancel",()=>{cancel=true});ipcMain.handle("open",(_e,p)=>shell.openPath(p));ipcMain.handle("open-update-page",()=>shell.openExternal("https://github.com/WebDecomp/WebDecompile/releases/latest"));ipcMain.handle("quit-app",()=>app.quit());ipcMain.handle("zip",async(_e,dir)=>{const d=await dialog.showSaveDialog({defaultPath:"WebDecompile-Export.zip",filters:[{name:"ZIP",extensions:["zip"]}]});if(d.canceled)return null;await new Promise((ok,no)=>{const out=require("node:fs").createWriteStream(d.filePath),a=archiver("zip",{zlib:{level:9}});out.on("close",ok);a.on("error",no);a.pipe(out);a.directory(dir,false);a.finalize()});return d.filePath});
 function window(){const w=new BrowserWindow({width:1180,height:800,minWidth:850,minHeight:600,backgroundColor:"#090d16",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});w.loadFile(path.join(__dirname,"index.html"))}
 app.whenReady().then(()=>{window();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)window()})});app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
