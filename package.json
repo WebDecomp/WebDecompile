@@ -1,6 +1,6 @@
 {
   "name": "webdecompile",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Public website resource inspector",
   "main": "app/main.cjs",
