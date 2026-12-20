@@ -111,9 +111,7 @@
           try {
             const outcome = await bridge.supabaseExport(projectUrl,result.dir);
             outcomes.push(outcome.project+": "+outcome.tables+" tables, "+outcome.databaseFunctions+" SQL functions, "+outcome.edgeFunctions+" Edge Functions"+(outcome.unavailable?", "+outcome.unavailable+" unavailable":""));
-          } catch (e) { const msg=e.message||"Inspection unavailable"; if(msg.startsWith("UPDATE_REQUIRED|APP-426|")){const detail=msg.split("|").slice(2).join("|"); alert(detail+"\
-\
-WebDecompile will close until you install the supported version."); try{await bridge.openUpdatePage()}finally{await bridge.quit()} return;} outcomes.push(hostLabel(projectUrl)+": "+msg); }
+          } catch (e) { const msg=e.message||"Inspection unavailable"; if(msg.startsWith("UPDATE_REQUIRED|APP-426|")){const detail=msg.split("|").slice(2).join("|"); alert(detail); try{await bridge.openUpdatePage()}finally{await bridge.quit()} return;} outcomes.push(hostLabel(projectUrl)+": "+msg); }
         }
         $("supa").textContent = "Supabase backend results — "+outcomes.join("; ")+".";
       }
