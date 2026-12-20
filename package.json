@@ -13,7 +13,8 @@
     "archiver": "7.0.1",
     "cheerio": "1.0.0",
     "ipaddr.js": "2.2.0",
-    "archiver-utils": "5.0.2"
+    "archiver-utils": "5.0.2",
+    "electron-updater": "6.6.2"
   },
   "devDependencies": {
     "electron": "33.2.1",
@@ -36,12 +37,28 @@
       "target": [
         "nsis"
       ],
-      "icon": "assets/webdecompile.ico"
+      "icon": "assets/webdecompile.ico",
+      "publish": [
+        {
+          "provider": "github",
+          "owner": "WebDecomp",
+          "repo": "WebDecompile",
+          "releaseType": "release"
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "WebDecomp",
+        "repo": "WebDecompile",
+        "releaseType": "release"
+      }
+    ]
   },
   "author": "WebDecomp"
 }
