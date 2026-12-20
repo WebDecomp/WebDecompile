@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - "app/**"
       - "assets/**"
@@ -10,7 +11,7 @@ on:
       - "package.json"
       - ".github/workflows/build.yml"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: webdecompile-windows-build
   cancel-in-progress: true
@@ -35,6 +36,12 @@ jobs:
           node --check app/renderer.js
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json is valid')"
       - name: Build Windows installer
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm run icon:win && npx electron-builder --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Windows installer (artifact only)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
         run: npm run dist:win
       - name: Upload installer
         uses: actions/upload-artifact@v4
