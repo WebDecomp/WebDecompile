@@ -111,7 +111,7 @@
           try {
             const outcome = await bridge.supabaseExport(projectUrl,result.dir);
             outcomes.push(outcome.project+": "+outcome.tables+" tables, "+outcome.databaseFunctions+" SQL functions, "+outcome.edgeFunctions+" Edge Functions"+(outcome.unavailable?", "+outcome.unavailable+" unavailable":""));
-          } catch (e) { outcomes.push(hostLabel(projectUrl)+": "+(e.message || "Inspection unavailable")); }
+          } catch (e) { const msg=e.message||"Inspection unavailable"; if(msg.startsWith("UPDATE_REQUIRED|APP-426|")){const detail=msg.split("|").slice(2).join("|"); alert(detail+"\\n\\nWebDecompile will close until you install the supported version."); try{await bridge.openUpdatePage()}finally{await bridge.quit()} return;} outcomes.push(hostLabel(projectUrl)+": "+msg); }
         }
         $("supa").textContent = "Supabase backend results — "+outcomes.join("; ")+".";
       }
@@ -143,7 +143,7 @@
     progress.textContent="Finishing the current request before stopping…";
     bridge.cancel();
   });
-  bridge?.onProgress?.((update)=>{
+  bridge?.onUpdateStatus?.((update)=>{\n    if(!update)return;\n    if(update.state==="available")progress.textContent="Update "+update.version+" found. Downloading in the background…";\n    else if(update.state==="downloading")progress.textContent="Downloading update: "+update.percent+"%";\n    else if(update.state==="current"&&!running)progress.textContent="WebDecompile is up to date.";\n  });\n  bridge?.onProgress?.((update)=>{
     if(!running || !update)return;
     if(update.stage){
       stage.textContent=update.stage;
