@@ -87,4 +87,16 @@ ipcMain.handle("supabase-export",async(_e,projectUrl,exportDir)=>{
 });
 ipcMain.handle("inspect", (e,u)=>inspect(u,p=>e.sender.send("progress",p)));ipcMain.handle("cancel",()=>{cancel=true});ipcMain.handle("open",(_e,p)=>shell.openPath(p));ipcMain.handle("open-update-page",()=>shell.openExternal("https://github.com/WebDecomp/WebDecompile/releases/latest"));ipcMain.handle("quit-app",()=>app.quit());ipcMain.handle("zip",async(_e,dir)=>{const d=await dialog.showSaveDialog({defaultPath:"WebDecompile-Export.zip",filters:[{name:"ZIP",extensions:["zip"]}]});if(d.canceled)return null;await new Promise((ok,no)=>{const out=require("node:fs").createWriteStream(d.filePath),a=archiver("zip",{zlib:{level:9}});out.on("close",ok);a.on("error",no);a.pipe(out);a.directory(dir,false);a.finalize()});return d.filePath});
 function window(){const w=new BrowserWindow({width:1180,height:800,minWidth:850,minHeight:600,backgroundColor:"#090d16",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});w.loadFile(path.join(__dirname,"index.html"))}
-app.whenReady().then(()=>{window();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)window()})});app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
+function configureAutoUpdates(){
+ if(!app.isPackaged)return;
+ autoUpdater.autoDownload=true;
+ autoUpdater.autoInstallOnAppQuit=true;
+ autoUpdater.on("error",error=>{for(const w of BrowserWindow.getAllWindows())w.webContents.send("update-status",{state:"error",message:error.message})});
+ autoUpdater.on("checking-for-update",()=>{for(const w of BrowserWindow.getAllWindows())w.webContents.send("update-status",{state:"checking"})});
+ autoUpdater.on("update-available",info=>{for(const w of BrowserWindow.getAllWindows())w.webContents.send("update-status",{state:"available",version:info.version})});
+ autoUpdater.on("update-not-available",()=>{for(const w of BrowserWindow.getAllWindows())w.webContents.send("update-status",{state:"current"})});
+ autoUpdater.on("download-progress",p=>{for(const w of BrowserWindow.getAllWindows())w.webContents.send("update-status",{state:"downloading",percent:Math.round(p.percent)})});
+ autoUpdater.on("update-downloaded",async info=>{const result=await dialog.showMessageBox({type:"info",buttons:["Restart and install","Later"],defaultId:0,cancelId:1,title:"WebDecompile update ready",message:"WebDecompile "+info.version+" has been downloaded.",detail:"Restart the app to install the update."});if(result.response===0)autoUpdater.quitAndInstall()});
+ setTimeout(()=>autoUpdater.checkForUpdates().catch(()=>{}),3500);
+}
+app.whenReady().then(()=>{window();configureAutoUpdates();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)window()})});app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
