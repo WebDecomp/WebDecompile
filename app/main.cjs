@@ -31,7 +31,7 @@ async function fetchGithubRepositoryFiles(info,signal,progress){
  if(!treeResponse.ok)throw Error("GitHub repository tree request returned HTTP "+treeResponse.status+".");
  const tree=await treeResponse.json();
  if(tree.truncated)throw Error("GitHub repository tree is too large to inspect completely.");
- const entries=(tree.tree||[]).filter(x=>x.type==="blob"&&x.path&&!x.path.includes("\\\\")&&!x.path.startsWith("/")&&!x.path.split("/").some(p=>p===".."||p==="."||p.includes(":"))&&!/(^|\\/)(node_modules|\\.git|dist|build)(\\/|$)/i.test(x.path)).slice(0,MAX_FILES);
+ const entries=(tree.tree||[]).filter(x=>x.type==="blob"&&x.path&&!x.path.includes("\\")&&!x.path.startsWith("/")&&!x.path.split("/").some(p=>p===".."||p==="."||p.includes(":")||["node_modules",".git","dist","build"].includes(p))).slice(0,MAX_FILES);
  const files=[],failed=[];let total=0;
  for(const entry of entries){
   if(signal.aborted)throw Error("Inspection cancelled.");
