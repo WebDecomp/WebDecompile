@@ -10,7 +10,6 @@ contextBridge.exposeInMainWorld("webdecompile", {
  getSettings:()=>ipcRenderer.invoke("get-settings"),
  listProjectFiles:folder=>ipcRenderer.invoke("list-project-files",folder),
  retryFailed:folder=>ipcRenderer.invoke("retry-failed",folder),
- captureScreenshot:folder=>ipcRenderer.invoke("capture-screenshot",folder),
  readProjectFile:(folder,file)=>ipcRenderer.invoke("read-project-file",folder,file),
  openUpdatePage:()=>ipcRenderer.invoke("open-update-page"),
  quit:()=>ipcRenderer.invoke("quit-app"),
