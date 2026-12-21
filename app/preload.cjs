@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("webdecompile", {
-  inspect: (url) => ipcRenderer.invoke("inspect", url),
+  inspect: (url) => ipcRenderer.invoke("inspect", url),\n  importAccountProjects: (key) => ipcRenderer.invoke("account-import-projects", key),
   supabaseExport: (projectUrl, exportDir) => ipcRenderer.invoke("supabase-export", projectUrl, exportDir),
   cancel: () => ipcRenderer.invoke("cancel"),
   open: (targetPath) => ipcRenderer.invoke("open", targetPath),
