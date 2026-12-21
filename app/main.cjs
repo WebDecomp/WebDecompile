@@ -66,7 +66,7 @@ ipcMain.handle("supabase-export",async(_e,projectUrl,exportDir)=>{
  if(!dir.startsWith(exportRoot+path.sep))throw Error("Invalid export folder.");
  const endpoint="https://hcgsfzlqvuvqqohjnquy.supabase.co/functions/v1/webdecompile-inspect";
  const publicKey="sb_publishable_fkIPv7bhbFHvdYUpYXXEhQ_eh-epS4x";
- const response=await fetch(endpoint,{method:"POST",headers:{"apikey":publicKey,"Content-Type":"application/json"},body:JSON.stringify({projectUrl:parsed.origin})});
+ const response=await fetch(endpoint,{method:"POST",headers:{"apikey":publicKey,"Content-Type":"application/json"},body:JSON.stringify({projectUrl:parsed.origin,appVersion:app.getVersion()})});
  const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch{result={error:raw}}
  if(response.status===426||result.code==="APP-426"||result.error==="UPDATE_REQUIRED")throw Error("UPDATE_REQUIRED|APP-426|"+(result.message||"Your app version is no longer supported. Please update to continue."));if(!response.ok)throw Error(result.error||("Supabase backend returned HTTP "+response.status));
  const safe=JSON.parse(clean(JSON.stringify(result)));
