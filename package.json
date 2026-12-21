@@ -58,7 +58,8 @@
         "repo": "WebDecompile",
         "releaseType": "release"
       }
-    ]
+    ],
+    "artifactName": "WebDecompile.Setup.${version}.${ext}"
   },
   "author": "WebDecomp"
 }
