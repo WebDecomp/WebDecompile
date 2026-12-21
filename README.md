@@ -6,11 +6,11 @@
 
 ### A desktop workspace for inspecting publicly accessible website resources.
 
-[![Platform](https://img.shields.io/badge/platform-Windows-2563eb?style=for-the-badge)](#download)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2563eb?style=for-the-badge)](#download)
 [![Built with](https://img.shields.io/badge/built%20with-Electron-47848f?style=for-the-badge)](#technology)
 [![License](https://img.shields.io/badge/license-MIT-16a34a?style=for-the-badge)](LICENSE)
 
-[Website](https://webdecomp.github.io/WebDecompile/) · [Download](https://webdecomp.github.io/WebDecompile/website/download.html) · [About](https://webdecomp.github.io/WebDecompile/website/about.html) · [Report an issue](https://github.com/WebDecomp/WebDecompile/issues)
+[Website](https://webdecomp.github.io/WebDecompile/) · [Download](https://webdecomp.github.io/WebDecompile/website/download.html) · [Docs](https://webdecomp.github.io/WebDecompile/website/docs.html) · [FAQ](https://webdecomp.github.io/WebDecompile/website/faq.html) · [Changelog](https://webdecomp.github.io/WebDecompile/website/changelog.html) · [Account](https://webdecomp.github.io/WebDecompile/website/account.html) · [About](https://webdecomp.github.io/WebDecompile/website/about.html) · [Report an issue](https://github.com/WebDecomp/WebDecompile/issues)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ## What is WebDecompile?
 
-WebDecompile is a Windows desktop application by **WebDecomp** that gathers and organizes resources a website makes publicly available.
+WebDecompile is a cross-platform desktop application by **WebDecomp** that gathers and organizes resources a website makes publicly available.
 
 Provide a website URL and WebDecompile can inspect its accessible frontend: the HTML document, stylesheets, JavaScript files, images, fonts, and other linked assets it can retrieve. It can also identify Supabase project references that appear in the collected frontend code.
 
@@ -55,7 +55,7 @@ WebDecompile works with resources that are publicly reachable from the target we
 
 ## Download
 
-Get the current Windows installer from the official [WebDecompile download page](https://webdecomp.github.io/WebDecompile/website/download.html).
+Get the current platform installer from the official [WebDecompile download page](https://webdecomp.github.io/WebDecompile/website/download.html).
 
 The desktop build workflow creates a Windows installer and uploads it as a GitHub Actions artifact. A successful workflow run does not automatically mean a GitHub Release has been published.
 
@@ -76,7 +76,7 @@ The amount of content collected depends on what the website makes publicly acces
 **Requirements**
 - Node.js
 - npm
-- Windows for building the Windows installer
+- Windows, macOS or Linux for building the matching installer
 
 Clone the repository and install dependencies:
 
@@ -95,7 +95,7 @@ npm start
 Build the Windows installer:
 
 ```bash
-npm run dist:win
+npm run dist:win\n\n# macOS\nnpm run dist:mac\n\n# Linux\nnpm run dist:linux
 ```
 
 The installer output is written to the `dist/` directory.
