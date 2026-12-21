@@ -120,7 +120,6 @@ ipcMain.handle("capture-screenshot",async(_e,folder)=>{
   return {path:output};
  }finally{
   if(!shot.isDestroyed())shot.destroy();
-  shotSession.webRequest.onBeforeRequest(null);
   await shotSession.clearStorageData().catch(()=>{});
  }
 });
