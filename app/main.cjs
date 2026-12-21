@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,dialog,shell}=require("electron");
+const {app,BrowserWindow,ipcMain,dialog,shell,session}=require("electron");
 const {autoUpdater}=require("electron-updater");
 const path=require("node:path"),fs=require("node:fs/promises"),dns=require("node:dns/promises"),net=require("node:net"),ipaddr=require("ipaddr.js"),cheerio=require("cheerio"),archiver=require("archiver");
 let busy=false,cancel=false;const MAX_FILES=100,MAX_FILE=4*1024*1024,MAX_TOTAL=30*1024*1024;
@@ -96,6 +96,27 @@ ipcMain.handle("choose-export-folder",async()=>{const result=await dialog.showOp
 ipcMain.handle("get-settings",async()=>{const settings=await readSettings();return {exportDirectory:settings.exportDirectory||path.join(app.getPath("userData"),"ExtractedWebsites")};});
 ipcMain.handle("list-project-files",async(_e,folder)=>{const {dir}=await safeExportPath(folder);const root=await fs.realpath(dir);async function walk(current,relative=""){const entries=await fs.readdir(current,{withFileTypes:true});const out=[];for(const entry of entries){if(entry.isSymbolicLink())continue;const relPath=relative?relative+"/"+entry.name:entry.name;const full=path.join(current,entry.name);if(entry.isDirectory()){out.push({path:relPath,type:"directory"});if(relPath.split("/").length<5)out.push(...await walk(full,relPath));}else{const st=await fs.stat(full);out.push({path:relPath,type:"file",size:st.size});}}return out;}return walk(root);});
 ipcMain.handle("read-project-file",async(_e,folder,relative)=>{const {dir}=await safeExportPath(folder);const root=await fs.realpath(dir);const relPath=String(relative||"");if(!relPath||path.isAbsolute(relPath)||relPath.split(/[\\\\/]/).some(x=>!x||x===".."||x==="."))throw Error("Invalid file path.");const target=path.resolve(root,relPath);if(!target.startsWith(root+path.sep))throw Error("Invalid file path.");const st=await fs.lstat(target);if(!st.isFile()||st.isSymbolicLink()||st.size>1024*1024)throw Error("Only text files up to 1 MB can be previewed.");const ext=path.extname(target).toLowerCase();if(!/\\.(html?|css|m?js|json|svg|txt|md|xml|ya?ml|toml|sql)$/i.test(ext))throw Error("Preview is limited to text-based files.");return await fs.readFile(target,"utf8");});
+ipcMain.handle("capture-screenshot",async(_e,folder)=>{
+ const {dir}=await safeExportPath(folder);
+ const report=JSON.parse(await fs.readFile(path.join(dir,"reports","inspection-report.json"),"utf8"));
+ const target=await validate(report.website);
+ const partition=session.fromPartition("webdecompile-shot-"+Date.now());
+ partition.webRequest.onBeforeRequest({urls:["<all_urls>"]},(details,callback)=>{
+  validate(details.url).then(()=>callback({})).catch(()=>callback({cancel:true}));
+ });
+ const shot=new BrowserWindow({show:false,width:1440,height:1000,backgroundColor:"#ffffff",webPreferences:{session:partition,contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ try{
+  shot.webContents.setWindowOpenHandler(()=>({action:"deny"}));
+  shot.webContents.on("will-navigate",(event,url)=>{if(url!==target.href)event.preventDefault()});
+  await Promise.race([shot.loadURL(target.href),new Promise((_,reject)=>setTimeout(()=>reject(Error("Screenshot timed out while loading the website.")),30000))]);
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  const image=await shot.webContents.capturePage();
+  const screenshots=path.join(dir,"screenshots");await fs.mkdir(screenshots,{recursive:true});
+  const output=path.join(screenshots,"website-screenshot.png");
+  await fs.writeFile(output,image.toPNG());
+  return {path:output};
+ }finally{if(!shot.isDestroyed())shot.destroy();partition.webRequest.onBeforeRequest(null);}
+});
 ipcMain.handle("retry-failed",async(_e,folder)=>{const {dir}=await safeExportPath(folder);const reportPath=path.join(dir,"reports","inspection-report.json");const report=JSON.parse(await fs.readFile(reportPath,"utf8"));const pending=Array.isArray(report.unavailableResources)?report.unavailableResources:[];const recovered=[],stillUnavailable=[];for(const item of pending){const raw=item.url;if(!raw){stillUnavailable.push(item);continue}try{const result=await get(raw,new AbortController().signal);const k=kind(result.type,result.url);const dest=path.resolve(dir,rel(result.url,k));if(!dest.startsWith(dir+path.sep))throw Error("Unsafe export path.");await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,["html","css","js"].includes(k)?clean(result.data.toString("utf8")):result.data);recovered.push({url:raw,path:path.relative(dir,dest)});}catch(e){stillUnavailable.push({url:raw,error:e.message})}}report.unavailableResources=stillUnavailable;report.retriedAt=new Date().toISOString();report.status=stillUnavailable.length?"completed-with-unavailable-resources":"completed";await fs.writeFile(reportPath,JSON.stringify(report,null,2));return {recovered:recovered.length,unavailable:stillUnavailable.length};});
 function window(){const w=new BrowserWindow({width:1180,height:800,minWidth:850,minHeight:600,backgroundColor:"#090d16",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});w.loadFile(path.join(__dirname,"index.html"))}
 function configureAutoUpdates(){
