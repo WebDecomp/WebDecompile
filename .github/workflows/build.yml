@@ -60,7 +60,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npx electron . --capture-app-screenshot=dist/WebDecompile-App-Screenshot.png
+          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npx electron . --no-sandbox --capture-app-screenshot=dist/WebDecompile-App-Screenshot.png
       - name: Upload app screenshot
         uses: actions/upload-artifact@v4
         with:
