@@ -42,28 +42,12 @@
       "target": [
         "nsis"
       ],
-      "icon": "assets/webdecompile.ico",
-      "publish": [
-        {
-          "provider": "github",
-          "owner": "WebDecomp",
-          "repo": "WebDecompile",
-          "releaseType": "release"
-        }
-      ]
+      "icon": "assets/webdecompile.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "WebDecomp",
-        "repo": "WebDecompile",
-        "releaseType": "release"
-      }
-    ],
     "artifactName": "WebDecompile-${version}-${os}-${arch}.${ext}",
     "mac": {
       "target": [
