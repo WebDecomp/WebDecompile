@@ -14,7 +14,7 @@ permissions:
   contents: write
 concurrency:
   group: webdecompile-windows-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   windows:
     runs-on: windows-latest
