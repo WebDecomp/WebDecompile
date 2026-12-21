@@ -43,7 +43,7 @@ jobs:
           node-version: "22"
       - name: Install Linux packaging dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot dpkg
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot dpkg xvfb
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Verify runtime dependencies
@@ -56,6 +56,18 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json is valid')"
       - name: Build platform packages
         run: ${{ matrix.command }}
+      - name: Capture WebDecompile app window screenshot
+        shell: bash
+        run: |
+          mkdir -p dist
+          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} npx electron . --capture-app-screenshot=dist/WebDecompile-App-Screenshot.png
+      - name: Upload app screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: WebDecompile-App-Screenshot-${{ matrix.platform }}
+          path: dist/WebDecompile-App-Screenshot.png
+          if-no-files-found: error
+          retention-days: 21
       - name: Upload platform packages
         uses: actions/upload-artifact@v4
         with:
