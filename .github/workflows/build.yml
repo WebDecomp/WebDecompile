@@ -25,15 +25,15 @@ jobs:
           - platform: Windows
             os: windows-latest
             command: npm run dist:win
-            artifacts: "dist/*.exe"
+            artifacts: "dist/*"
           - platform: macOS
             os: macos-latest
             command: npm run dist:mac
-            artifacts: "dist/*.dmg\ndist/*.zip"
+            artifacts: "dist/*"
           - platform: Linux
             os: ubuntu-latest
             command: npm run dist:linux
-            artifacts: "dist/*.AppImage\ndist/*.deb"
+            artifacts: "dist/*"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
