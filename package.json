@@ -65,7 +65,8 @@
       "category": "Development",
       "synopsis": "Inspect public website frontend resources",
       "description": "WebDecompile public website inspection workspace",
-      "icon": "assets/webdecompile.png"
+      "icon": "assets/webdecompile.png",
+      "maintainer": "WebDecomp"
     }
   },
   "author": "WebDecomp"
