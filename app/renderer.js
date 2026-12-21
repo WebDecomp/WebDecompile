@@ -161,4 +161,27 @@
   $("folder").addEventListener("click",()=>{if(last)bridge.open(last.dir);});
   $("zip").addEventListener("click",()=>{if(last)bridge.zip(last.dir);});
   $("report").addEventListener("click",()=>{if(last)bridge.open(last.dir+"/reports");});
+  const connectAccount = $("connectAccount");
+  connectAccount.addEventListener("click", async () => {
+    const key = $("accountKey").value.trim(), message = $("accountMessage"), box = $("accountProjects");
+    message.textContent = ""; box.hidden = true;
+    if (!key.startsWith("wd_live_")) { message.textContent = "Enter an API key generated from your WebDecompile account."; return; }
+    connectAccount.disabled = true; connectAccount.textContent = "Connecting…";
+    try {
+      const result = await bridge.importAccountProjects(key);
+      box.replaceChildren();
+      if (!result.projects.length) { message.textContent = "Connected. No saved websites were found in this account yet."; return; }
+      message.textContent = "Connected. Choose a saved website to inspect it on this device.";
+      for (const project of result.projects) {
+        const row = document.createElement("div"); row.className = "account-project-row";
+        const info = document.createElement("div"), name = document.createElement("strong"), site = document.createElement("span");
+        name.textContent = project.name; site.textContent = project.website_url; info.append(name,site);
+        const button = document.createElement("button"); button.className = "btn btn-secondary"; button.textContent = "Inspect";
+        button.addEventListener("click",()=>{input.value=project.website_url;inspect();});
+        row.append(info,button); box.append(row);
+      }
+      box.hidden = false;
+    } catch (e) { message.textContent = e.message || "Could not connect this account."; }
+    finally { connectAccount.disabled = false; connectAccount.textContent = "Connect account"; }
+  });
 })();
