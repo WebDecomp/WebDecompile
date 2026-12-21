@@ -13,74 +13,71 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: webdecompile-windows-build
+  group: webdecompile-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 20
+  build:
+    name: Build ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            os: windows-latest
+            command: npm run dist:win
+            artifacts: "dist/*.exe"
+          - platform: macOS
+            os: macos-latest
+            command: npm run dist:mac
+            artifacts: "dist/*.dmg\ndist/*.zip"
+          - platform: Linux
+            os: ubuntu-latest
+            command: npm run dist:linux
+            artifacts: "dist/*.AppImage\ndist/*.deb"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot dpkg
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Verify runtime dependencies
         run: node -e "require('archiver'); require('archiver-utils'); console.log('Archive dependencies are available')"
       - name: Validate JavaScript and package metadata
-        shell: pwsh
         run: |
           node --check app/main.cjs
           node --check app/preload.cjs
           node --check app/renderer.js
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json is valid')"
-      - name: Build Windows installer
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: npm run icon:win && npx electron-builder --win nsis --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build Windows installer (artifact only)
-        if: "!startsWith(github.ref, 'refs/tags/v')"
-        run: npm run dist:win
-      - name: Capture application screenshot
-        shell: pwsh
-        run: |
-          $installer = Get-ChildItem "dist/*.exe" | Select-Object -First 1
-          if (-not $installer) { throw "Windows installer was not created." }
-          $installDir = Join-Path $env:RUNNER_TEMP "WebDecompile-Screenshot-App"
-          Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait
-          $appExe = Join-Path $installDir "WebDecompile.exe"
-          if (-not (Test-Path $appExe)) {
-            $appExe = Get-ChildItem $installDir -Filter "*.exe" -Recurse | Where-Object { $_.Name -notmatch "uninstall" } | Select-Object -First 1 -ExpandProperty FullName
-          }
-          if (-not $appExe) { throw "Could not find the installed WebDecompile executable." }
-          $process = Start-Process -FilePath $appExe -PassThru
-          Start-Sleep -Seconds 10
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WindowCapture { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect); [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; } }'
-          $process.Refresh()
-          if ($process.HasExited -or $process.MainWindowHandle -eq 0) { throw "WebDecompile did not open a visible application window." }
-          $rect = New-Object WindowCapture+RECT
-          [void][WindowCapture]::GetWindowRect($process.MainWindowHandle, [ref]$rect)
-          $width = $rect.Right - $rect.Left
-          $height = $rect.Bottom - $rect.Top
-          if ($width -lt 300 -or $height -lt 200) { throw "Invalid WebDecompile window bounds." }
-          $bitmap = New-Object System.Drawing.Bitmap($width, $height)
-          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-          $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bitmap.Size)
-          $screenshot = Join-Path (Resolve-Path "dist") "WebDecompile-Screenshot.png"
-          $bitmap.Save($screenshot, [System.Drawing.Imaging.ImageFormat]::Png)
-          $graphics.Dispose()
-          $bitmap.Dispose()
-          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-          Write-Host "Saved app screenshot: $screenshot"
-      - name: Upload installer and app screenshot
+      - name: Build platform packages
+        run: ${{ matrix.command }}
+      - name: Upload platform packages
         uses: actions/upload-artifact@v4
         with:
-          name: WebDecompile-Windows
+          name: WebDecompile-${{ matrix.platform }}
           path: |
-            dist/*.exe
-            dist/WebDecompile-Screenshot.png
+            ${{ matrix.artifacts }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 21
+  release:
+    name: Publish platform packages
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: WebDecompile ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release-assets/**/*
