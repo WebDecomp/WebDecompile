@@ -7,7 +7,10 @@
   "scripts": {
     "start": "electron .",
     "dist:win": "npm run icon:win && electron-builder --win nsis --publish never",
-    "icon:win": "node scripts/make-icon.cjs"
+    "icon:win": "node scripts/make-icon.cjs",
+    "dist:mac": "electron-builder --mac dmg zip --publish never",
+    "dist:linux": "electron-builder --linux AppImage deb --publish never",
+    "dist:all": "npm run dist:win && npm run dist:mac && npm run dist:linux"
   },
   "dependencies": {
     "archiver": "7.0.1",
@@ -59,7 +62,23 @@
         "releaseType": "release"
       }
     ],
-    "artifactName": "WebDecompile.Setup.${version}.${ext}"
+    "artifactName": "WebDecompile-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "synopsis": "Inspect public website frontend resources",
+      "description": "WebDecompile public website inspection workspace"
+    }
   },
   "author": "WebDecomp"
 }
