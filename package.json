@@ -8,9 +8,11 @@
     "start": "electron .",
     "dist:win": "npm run icon:win && electron-builder --win nsis --publish never",
     "icon:win": "node scripts/make-icon.cjs",
-    "dist:mac": "electron-builder --mac dmg zip --publish never",
-    "dist:linux": "electron-builder --linux AppImage deb --publish never",
-    "dist:all": "npm run dist:win && npm run dist:mac && npm run dist:linux"
+    "dist:mac": "npm run icon:mac && electron-builder --mac dmg zip --publish never",
+    "dist:linux": "npm run icon:linux && electron-builder --linux AppImage deb --publish never",
+    "dist:all": "npm run dist:win && npm run dist:mac && npm run dist:linux",
+    "icon:mac": "node scripts/make-icon.cjs",
+    "icon:linux": "node scripts/make-icon.cjs"
   },
   "dependencies": {
     "archiver": "7.0.1",
@@ -68,7 +70,8 @@
         "dmg",
         "zip"
       ],
-      "category": "public.app-category.developer-tools"
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/webdecompile.icns"
     },
     "linux": {
       "target": [
@@ -77,7 +80,8 @@
       ],
       "category": "Development",
       "synopsis": "Inspect public website frontend resources",
-      "description": "WebDecompile public website inspection workspace"
+      "description": "WebDecompile public website inspection workspace",
+      "icon": "assets/webdecompile.png"
     }
   },
   "author": "WebDecomp"
